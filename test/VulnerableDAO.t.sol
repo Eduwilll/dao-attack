@@ -18,7 +18,7 @@ contract VulnerableDAOTest is Test {
         address depositor = address(0xBEEF);
         vm.deal(depositor, 10 ether);
         vm.prank(depositor);
-        (bool ok, ) = address(dao).call{value: 5 ether}(abi.encodeWithSignature("donate()"));
+        (bool ok,) = address(dao).call{value: 5 ether}(abi.encodeWithSignature("donate()"));
         require(ok, "donate failed");
 
         // check DAO balance
@@ -31,12 +31,12 @@ contract VulnerableDAOTest is Test {
 
         // deposit 1 ETH into DAO under attacker contract
         vm.prank(caller);
-        (bool okDep, ) = address(attacker).call{value: 1 ether}(abi.encodeWithSignature("depositToDAO()"));
+        (bool okDep,) = address(attacker).call{value: 1 ether}(abi.encodeWithSignature("depositToDAO()"));
         require(okDep, "depositToDAO failed");
 
         // start the withdraw from the attacker contract which will reenter
         vm.prank(caller);
-        (bool okTrig, ) = address(attacker).call(abi.encodeWithSignature("triggerWithdraw()"));
+        (bool okTrig,) = address(attacker).call(abi.encodeWithSignature("triggerWithdraw()"));
         require(okTrig, "triggerWithdraw failed");
 
         // after the attack the attacker contract should have drained >1 ether (reentrancy)
